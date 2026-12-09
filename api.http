@@ -1,0 +1,115 @@
+### =====================================================================
+### CMQ Docs Backend - pruebas con el cliente HTTP de IntelliJ IDEA
+### Abre este archivo en IntelliJ y presiona el triángulo verde junto a cada solicitud.
+### Primero ejecuta un "Login": el token queda guardado en {{token}}.
+### =====================================================================
+
+### Estado del servicio (público)
+GET http://localhost:8080/api/salud
+
+### Login RRHH (cambia el correo para probar otros perfiles)
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "correo": "rrhh@demo.test",
+  "clave": "Demo1234"
+}
+
+> {% client.global.set("token", response.body.token); %}
+
+### Usuario del token
+GET http://localhost:8080/api/auth/yo
+Authorization: Bearer {{token}}
+
+### Funcionarios visibles para el perfil (filtro opcional ?q=)
+GET http://localhost:8080/api/funcionarios
+Authorization: Bearer {{token}}
+
+### Un funcionario
+GET http://localhost:8080/api/funcionarios/1
+Authorization: Bearer {{token}}
+
+### Expediente: documentos del funcionario 1
+GET http://localhost:8080/api/funcionarios/1/documentos
+Authorization: Bearer {{token}}
+
+### Cargar un documento (multipart). Cambia la ruta del archivo por un PDF real de tu equipo.
+POST http://localhost:8080/api/funcionarios/3/documentos
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=CMQ
+
+--CMQ
+Content-Disposition: form-data; name="titulo"
+
+Certificado de vacunas
+--CMQ
+Content-Disposition: form-data; name="tipo"
+
+CERTIFICADO
+--CMQ
+Content-Disposition: form-data; name="fechaVencimiento"
+
+2027-12-31
+--CMQ
+Content-Disposition: form-data; name="archivo"; filename="certificado.pdf"
+Content-Type: application/pdf
+
+< ./ejemplo.pdf
+--CMQ--
+
+### Pendientes de validación
+GET http://localhost:8080/api/documentos/pendientes
+Authorization: Bearer {{token}}
+
+### Ver un documento
+GET http://localhost:8080/api/documentos/3
+Authorization: Bearer {{token}}
+
+### Editar un documento (vuelve a quedar pendiente)
+PUT http://localhost:8080/api/documentos/3
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "titulo": "Curso RCP básico 2026",
+  "tipo": "CAPACITACION",
+  "fechaVencimiento": null
+}
+
+### Aprobar
+POST http://localhost:8080/api/documentos/4/aprobar
+Authorization: Bearer {{token}}
+
+### Rechazar (motivo de al menos 10 caracteres)
+POST http://localhost:8080/api/documentos/7/rechazar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "motivo": "Falta la firma del director del centro"
+}
+
+### Descargar el archivo de un documento
+GET http://localhost:8080/api/documentos/8/archivo
+Authorization: Bearer {{token}}
+
+### Avisos del usuario
+GET http://localhost:8080/api/avisos
+Authorization: Bearer {{token}}
+
+### Feriados nacionales 2026 (API pública date.nager.at)
+GET http://localhost:8080/api/feriados/2026
+Authorization: Bearer {{token}}
+
+### Plazo de 7 días hábiles desde el 28/11/2026 -> 09/12/2026
+GET http://localhost:8080/api/plazos?desde=2026-11-28&dias=7
+Authorization: Bearer {{token}}
+
+### Auditoría (solo ti@demo.test; con otro perfil responde 403)
+GET http://localhost:8080/api/auditoria?pagina=0&tamano=20
+Authorization: Bearer {{token}}
+
+### Cerrar sesión
+POST http://localhost:8080/api/auth/logout
+Authorization: Bearer {{token}}

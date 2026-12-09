@@ -1,0 +1,15 @@
+# Maven
+target/
+
+# Base de datos H2 y archivos adjuntos locales (datos de prueba, no se suben)
+data/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log
